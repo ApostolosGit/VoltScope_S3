@@ -1,0 +1,15 @@
+V1.3-rc1 host checks
+PASS C++17 exact classifier (FNV-1a 1569183500)
+PASS entry threshold equality and crossing
+PASS recovery threshold equality and crossing
+PASS direct state transitions
+PASS 1000 alternating RMS values per state: one entry, no repeated transition while inside band
+PASS recovery
+PASS embedded JS syntax
+PASS marked CRC archive
+PASS unmarked CRC archive
+PASS legacy archive
+PASS partial archive
+PASS profile flag CRC protection
+PASS packed archive (raw block fixture)
+No full firmware compile or full waveform/engine regression performed. No hardware testing. Prior Python decoder compatibility inspected statically, not executed.
