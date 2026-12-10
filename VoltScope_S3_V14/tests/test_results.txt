@@ -1,0 +1,12 @@
+test_above_js_integer_limit ... ok
+test_bad_rows_cleanup ... ok
+test_corruption_and_truncation ... ok
+test_cross_32bit_roundtrip ... ok
+test_no_overwrite ... ok
+test_uint64_max ... ok
+
+Ran 6 tests
+OK
+
+Actual Python host execution. Git blobs matched tested source and test file hashes.
+Boundary fixtures only; no full 2^32-row test or hardware validation.
