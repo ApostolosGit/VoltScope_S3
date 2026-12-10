@@ -1,0 +1,22 @@
+V1.2-rc1 — exact embedded JS evaluated with mocked fetch
+PASS JavaScript syntax
+PASS invalid PIN rejected
+PASS correct PIN unlocks
+PASS PIN on file requests
+PASS PIN not in URL
+PASS valid UTC preserved
+PASS active SNTP priority
+PASS busy clock blocked
+PASS browser fallback during NTP retry
+PASS retry throttle
+PASS sync failure recovery
+Static inspection:
+PASS server PIN guard
+PASS only landing page public
+PASS all fetch through request
+PASS no HTTP Wi-Fi credential provisioning
+PASS open AP / persistence disabled
+PASS retry logic static
+PASS disconnect logic static
+PASS V1.1 delete guards retained
+Mocked HTTP responses; not real authentication penetration testing. Open AP and HTTP provide no confidentiality. Arduino compilation, ESP32 integration and physical Wi-Fi/NTP behavior remain pending.
