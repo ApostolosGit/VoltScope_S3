@@ -1,0 +1,17 @@
+V1.5-rc1 validation
+PASS host C++17 storage policy (16 assert statements, FNV-1a 40620103)
+PASS embedded JavaScript syntax
+PASS invalid quota values rejected
+PASS quota request
+PASS zero unlimited
+PASS failed persistence handled (mocked HTTP)
+PASS static: only existing manual deletion path
+PASS static: quota idle and NVS guards
+PASS static: default zero and restore
+PASS static: writer admission
+PASS static: rename collision guard
+PASS static: no automatic formatting
+PASS static: demo preflight
+PASS static: partial status retained
+
+Full Arduino compilation, ESP32 integration and actual LittleFS/NVS operations pending.
