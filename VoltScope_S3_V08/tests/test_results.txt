@@ -1,0 +1,9 @@
+PASS C++17: 2000 blocks random/repeated/zero, invalid backward distance
+PASS ideal sine: 1888184 -> 845984 bytes, lossless, savings 55.20%, theoretical files 16
+PASS noise +/-1 virtual V: 1888184 -> 1499493 bytes, lossless, savings 20.59%, theoretical files 9
+PASS aborted wrapper not finalized
+PASS Python ideal/noisy: bit-identical, CRC_OK, CSV exported, truncation recognized
+PASS Python malformed match rejected
+PASS JavaScript syntax, legacy PQE07, raw block, partial wrapper, overlapping match and invalid distance
+Executed C++ codec, sink, writer, engine and test, and Python decoder hashes match repository blobs. Browser JS checks used synthetic small fixtures, not physical HTTP or rendering.
+Not tested: Arduino build, actual ESP32-S3, timing, stack usage, Flash, real power-loss or ADC.
