@@ -1,0 +1,16 @@
+#include "async_archive.h"
+#include "packed_sink.h"
+#include <cassert>
+#include <cstdio>
+#include <vector>
+#include <random>
+using namespace pq;
+struct Sink:ArchiveSink{std::vector<uint8_t> b;bool closed=false;bool open(size_t)override{b.clear();closed=false;return true;}bool write(const void* p,size_t n)override{auto* q=static_cast<const uint8_t*>(p);b.insert(b.end(),q,q+n);return true;}void flush()override{}bool close(bool ok)override{return closed=ok;}};
+static Sink plain,stored;static PackedSink pack(stored);static AsyncWriter writer1(plain),writer2(pack);static Engine e;static LongHistory h;static MultiArchive a1(writer1),a2(writer2);static MultiArchive* a;static AsyncWriter* writer;
+static void pump(){while(writer->consume()){};}
+static void obs(const Engine&,Frame f){a->frame(e,f,0,false);}
+static void evt(const Event& ev){a->event(ev);}
+static void fixture(const char* path,const std::vector<uint8_t>& b){FILE* f=fopen(path,"wb");assert(f);assert(fwrite(b.data(),1,b.size(),f)==b.size());fclose(f);}
+static void runCase(MultiArchive& ar,AsyncWriter& wr,bool noisy){a=&ar;writer=&wr;a->reset();a->enabled=true;a->quietFrames=30*FS;e.reset();std::mt19937 rng(12345);int16_t wave[WIN];for(unsigned i=0;i<WIN;i++)wave[i]=lround(2300*sqrt(2.0)*sin(6.283185307179586*i/WIN));uint32_t first=31*FS+25,b0=first+125,b1=b0+300*FS,total=b1+32*FS;for(uint32_t i=0;i<total;i++){int v=wave[i%WIN];int n1=noisy?int(rng()%21)-10:0,n2=noisy?int(rng()%21)-10:0;e.feed({int16_t(i>=first&&i<first+100?0:v+n1),int16_t(i>=b0&&i<b1?0:v+n2)});if(i%128==0)pump();}pump();assert(a->rearms==1&&!a->missed&&!a->overflows);}
+static std::vector<uint8_t> expand(const std::vector<uint8_t>& b){assert(b.size()>=12&&!memcmp(b.data(),"PQZ08LE",8));std::vector<uint8_t> out;size_t p=8;while(p+4<=b.size()){size_t raw=b[p]|(unsigned(b[p+1])<<8),z=b[p+2]|(unsigned(b[p+3])<<8);p+=4;if(!raw){assert(!z&&p==b.size());return out;}assert(raw<=ZIP_BLOCK&&z<raw&&p+(z?z:raw)<=b.size());uint8_t tmp[ZIP_BLOCK];if(z){assert(unpackBlock(b.data()+p,z,tmp,raw));out.insert(out.end(),tmp,tmp+raw);}else out.insert(out.end(),b.begin()+p,b.begin()+p+raw);p+=z?z:raw;}assert(false);return out;}
+int main(){std::mt19937 rng(7);uint8_t raw[ZIP_BLOCK],z[ZIP_BLOCK],out[ZIP_BLOCK];for(unsigned k=0;k<2000;k++){size_t n=1+rng()%ZIP_BLOCK;for(size_t i=0;i<n;i++)raw[i]=k%3==0?uint8_t(rng()):k%3==1?uint8_t(i%31):0;size_t m=packBlock(raw,n,z,n);if(m){assert(m<n&&unpackBlock(z,m,out,n)&&!memcmp(raw,out,n));}}uint8_t bad[]={128,0,0};assert(!unpackBlock(bad,3,out,3));puts("PASS 2000 blocks random/repeated/zero, invalid backward distance");std::vector<Frame> buf(30*FS);h.bind(buf.data(),buf.size());e.longHistory=&h;e.observer=obs;e.eventObserver=evt;for(bool noisy:{false,true}){runCase(a1,writer1,noisy);runCase(a2,writer2,noisy);assert(plain.closed&&stored.closed&&expand(stored.b)==plain.b);printf("PASS %s: %zu -> %zu bytes, lossless, savings %.2f%%, theoretical files %zu\n",noisy?"noise +/-1 virtual V":"ideal sine",plain.b.size(),stored.b.size(),100.0*(1.-double(stored.b.size())/plain.b.size()),13565952/stored.b.size());fixture(noisy?"noisy.pqe":"ideal.pqe",stored.b);fixture(noisy?"noisy_raw.pqe":"ideal_raw.pqe",plain.b);}assert(pack.open(100));assert(pack.write(raw,100));assert(!pack.close(false));assert(!stored.closed);puts("PASS aborted wrapper not finalized");}

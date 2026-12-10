@@ -1,0 +1,17 @@
+Host regression run 2026-12-10, g++ C++17 and Python 3 (USB device not connected).
+PASS isolated self-test: 100000 frames, 0.962 ms host elapsed (includes codec and setup)
+PASS settings bounds, duplicate/missing/invalid CSV rows, recovery on correct row
+PASS 50 independent synthetic groups, rearm and commit
+PASS repeated anomaly merged into one group
+PASS stalled consumer, queue overflow, no false commit, rearm
+PASS storage admission failure isolated
+PASS write failure after admission, no false commit
+PASS CRC reference, two transactions, block boundaries, no-footer abort, failed write and invalid footer order
+PASS 2000 blocks random/repeated/zero, invalid backward distance
+PASS ideal sine: 1888184 -> 845984 bytes, lossless, savings 55.20%, theoretical files 16
+PASS noise +/-1 virtual V: 1888184 -> 1499493 bytes, lossless, savings 20.59%, theoretical files 9
+PASS aborted wrapper not finalized
+PASS Python roundtrip ideal
+PASS Python roundtrip noisy
+PASS malformed wrapper rejection
+NOT TESTED: Arduino build, actual ESP32-S3, USB upload, NVS persistence, Wi-Fi/HTTP, RTC/NTP, real Flash capacity/timing, watchdog or reset recovery on device. No ADC.
