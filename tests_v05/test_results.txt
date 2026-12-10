@@ -1,0 +1,100 @@
+NORMAL: 0 records
+GAP_10MS: 5 records
+  CH1 GAP start=1002.5 ms duration=10.0 ms
+  CH2 SAG start=1030.0 ms duration=10.0 ms
+  CH2 GAP start=1015.0 ms duration=180000.0 ms
+  CH2 RMS_LOSS start=1040.0 ms duration=179980.0 ms
+  CH2 SAG start=181020.0 ms duration=10.0 ms
+GAP_20MS: 6 records
+  CH1 GAP start=1002.5 ms duration=20.0 ms
+  CH1 SAG start=1020.0 ms duration=10.0 ms
+  CH2 SAG start=1040.0 ms duration=10.0 ms
+  CH2 GAP start=1025.0 ms duration=180000.0 ms
+  CH2 RMS_LOSS start=1050.0 ms duration=179980.0 ms
+  CH2 SAG start=181030.0 ms duration=10.0 ms
+SAG_140V: 3 records
+  CH1 SAG start=1020.0 ms duration=90.0 ms
+  CH2 GAP start=1029.7 ms duration=180000.7 ms
+  CH2 RMS_LOSS start=1050.0 ms duration=179990.0 ms
+SWELL_285V: 3 records
+  CH1 SWELL start=1020.0 ms duration=90.0 ms
+  CH2 GAP start=1029.7 ms duration=180000.7 ms
+  CH2 RMS_LOSS start=1050.0 ms duration=179990.0 ms
+TELE_ONLY: 3 records
+  CH2 SAG start=1020.0 ms duration=10.0 ms
+  CH2 GAP start=1002.5 ms duration=180000.0 ms
+  CH2 RMS_LOSS start=1030.0 ms duration=179980.0 ms
+ALL SIX TESTS PASSED
+PASS CSV syntax, finite range, timestamps, rejection without mutation
+PASS CSV replay: 10 ms CH1, 200 ms CH2, 6000 frames, 5 events
+PASS CSV replay: 20 ms CH1, 200 ms CH2, 6000 frames, 6 events
+PASS unfinished gaps retained as open, not falsely closed
+PASS full capacity, wrap and all 300,000 ordered pairs
+PASS freeze and clear
+PASS 125 s normal, last 30 s retained
+PASS 125 s pretrigger, frozen indices 950045..1250045 exclusive; post analysis continued
+PASS replay reset, timestamp rejection leaves history unchanged
+PASS unavailable PSRAM leaves V0.2 analysis operational
+PASS no flash writes on normal stream
+PASS full archive: 1840184 bytes, 10000 raw pairs, 30003 RMS rows, 5 events, end frame 4250300
+PASS repeated interruption restarts recovery timer
+PASS incomplete stream explicitly marked
+PASS insufficient space refuses recording
+PASS mid-stream write failure leaves partial archive
+PASS normal stream: no writer transaction
+PASS two independent groups, repeated gap merged; triggers 1250017 1905317; files 1409016 1408168 bytes
+PASS queue saturation: analysis continues, partial archive, automatic rearm
+PASS insufficient storage: failure isolated from analysis
+PASS mid-stream I/O failure: no successful archive
+PASS partial input has explicit INPUT_END footer
+PASS event stream independent of serial preview: 180 records
+PASS concurrent producer/consumer host test
+PASS default settings, estimated archive size and bounds
+
+CUSTOM SETTINGS 10s/5s
+PASS normal stream: no writer transaction
+PASS two independent groups, repeated gap merged; triggers 1250017 1455317; files 569016 568168 bytes
+PASS queue saturation: analysis continues, partial archive, automatic rearm
+PASS insufficient storage: failure isolated from analysis
+PASS mid-stream I/O failure: no successful archive
+PASS partial input has explicit INPUT_END footer
+PASS event stream independent of serial preview: 180 records
+PASS concurrent producer/consumer host test
+
+DEFAULT CONFIG DEMO
+PASS 30/30/300 demo: 1888184 bytes, pre=300000, post=300000, committed=1
+History: 10000/10003
+History: 10003/10003
+History: 10000/10003
+PASS chunk export and rejection of missing/out-of-order samples (mock serial)
+
+V04 COMPATIBILITY
+PASS no flash writes on normal stream
+PASS full archive: 5440184 bytes, 10000 raw pairs, 30003 RMS rows, 5 events, end frame 4250300
+PASS repeated interruption restarts recovery timer
+PASS incomplete stream explicitly marked
+PASS insufficient space refuses recording
+PASS mid-stream write failure leaves partial archive
+
+BROWSER
+PASS browser PQE parser: complete, partial, corrupt, trailing data and legacy-format archive
+
+PYTHON DECODER
+{
+  "fs": 10000,
+  "first": 10045,
+  "pre_pairs_expected": 300000,
+  "pre_pairs_read": 300000,
+  "trigger": 310045,
+  "origin_us": 0,
+  "source": "SIMULATION",
+  "status": "COMPLETE",
+  "raw_post_pairs": 10000,
+  "rms_rows": 33003,
+  "events": 5,
+  "end_frame": 3610300,
+  "quiet_since": 3310300,
+  "dropped_event_records": 0
+}
+
+Arduino/board/HTTP/rendering not tested.
