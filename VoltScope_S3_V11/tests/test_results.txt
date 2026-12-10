@@ -1,0 +1,14 @@
+V1.1-rc1 host checks
+PASS JavaScript syntax
+PASS valid clock untouched
+PASS NTP priority
+PASS busy sync blocked
+PASS automatic browser sync
+PASS retry throttle
+PASS failed sync recovery
+PASS cancel no deletion
+PASS busy delete blocked
+PASS confirmed file deletion request
+PASS failed deletion handled
+PASS static server guard inspection (AP-only route wrapper, POST header, idleFS, exact name, confirmation, expected size, remove result; no other remove call)
+Mocked browser API responses; no physical file deletion, HTTP integration or Arduino compilation performed. The core/format are unchanged from V1.0. No automatic retention or automatic Wi-Fi network selection implemented.
