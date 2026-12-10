@@ -1,0 +1,6 @@
+V0.7 host checks
+PASS C++17: CRC reference 0xCBF43926, two transactions, block boundaries, no-footer abort, failed write and invalid footer order.
+PASS Python: actual C++ writer fixture CRC_OK; truncated file marked CRC_UNVERIFIED_PARTIAL; 6 byte corruptions rejected; trailing bytes rejected; legacy recognized.
+PASS JavaScript: syntax, canonical CRC, valid, partial, legacy, trailing, 6 corruptions.
+C++ CRC header and writer and Python decoder local Git blob hashes checked against the uploaded blobs.
+Not tested: Arduino build, physical ESP32-S3, HTTP/diagnostics rendering, real LittleFS, reset/power interruption, watchdog timing.
