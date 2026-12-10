@@ -41,7 +41,7 @@
 namespace pq {
 constexpr uint32_t FS=10000, DT_US=100, WIN=200, STEP=100;
 constexpr uint32_t GAP_MIN=21; // strictly greater than 2 ms
-constexpr int16_t LOW=325; // 32.5 virtual volts, in decivolts
+constexpr int16_t PQ_LOW_THRESHOLD=325; // 32.5 virtual volts, in decivolts
 constexpr uint32_t PRE=1000, POST=2000;
 struct Frame { int16_t a,b; }; // centered synthetic values, 0.1 virtual V
 static_assert(sizeof(Frame)==4,"Frame must occupy four bytes");
@@ -115,7 +115,7 @@ struct Engine {
   }
   // Ενημερώνει την κατάσταση ανάλυσης ή το checksum με τα νέα δεδομένα.
   void update(Channel& x,uint8_t ch,int16_t v){
-    bool islow=(v>=-LOW && v<=LOW);
+    bool islow=(v>=-PQ_LOW_THRESHOLD && v<=PQ_LOW_THRESHOLD);
     if(islow){
       if(!x.low){x.low=true;x.gapStart=n;x.gapQualified=false;}
       if(!x.gapQualified && n-x.gapStart+1>=GAP_MIN){x.gapQualified=true;trigger();}
