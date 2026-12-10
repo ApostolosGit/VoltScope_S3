@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""Decode V0.4 PQE file to CSV; interrupted files are reported as partial."""
+import argparse, csv, json, struct
+from datetime import datetime, timezone
+from pathlib import Path
+HEADER=struct.Struct('<8sIIIIQII')
+REC=struct.Struct('<BBBBIII')
+KINDS={1:'GAP',2:'SAG',3:'SWELL',4:'RMS_LOSS'}
+REASONS={1:'COMPLETE',2:'INPUT_END',3:'ABORTED'}
+def signed(v): return v-65536 if v>=32768 else v
+def decode(src,out):
+    out.mkdir(parents=True,exist_ok=True)
+    with src.open('rb') as f:
+        h=f.read(HEADER.size)
+        if len(h)!=HEADER.size: raise ValueError('Incomplete header')
+        magic,fs,first,count,trigger,origin,flags,reserved=HEADER.unpack(h)
+        if magic!=b'PQE04LE\0' or fs!=10000 or count>1200000 or first+count!=trigger: raise ValueError('Invalid header')
+        meta=dict(fs=fs,first=first,pre_pairs_expected=count,pre_pairs_read=0,trigger=trigger,origin_us=origin,source='REPLAY' if flags&1 else 'SIMULATION',status='PARTIAL_NO_FOOTER',raw_post_pairs=0,rms_rows=0,events=0)
+        clock_bits=flags&6
+        valid_clock=1577836800<=reserved<=4102444799 and clock_bits in (2,4)
+        meta.update(processing_utc=datetime.fromtimestamp(reserved,timezone.utc).isoformat() if valid_clock else None, clock_source={2:'BROWSER',4:'NTP'}[clock_bits] if valid_clock else 'UNKNOWN')
+        dt=100
+        def stamp(i): return origin+i*dt
+        with (out/'waveform.csv').open('w',newline='') as wf,(out/'rms.csv').open('w',newline='') as rf,(out/'events.csv').open('w',newline='') as ef:
+            w,r,e=map(csv.writer,(wf,rf,ef));w.writerow(['time_us','relative_trigger_us','ch1_V','ch2_V']);r.writerow(['window_end_us','ch1_rms_V','ch2_rms_V','ch1_state','ch2_state','ch1_gap','ch2_gap']);e.writerow(['channel','kind','status','start_us','end_or_last_us','duration_or_min_us','extreme_rms_V'])
+            for i in range(count):
+                b=f.read(4)
+                if len(b)!=4:break
+                a,c=struct.unpack('<hh',b);idx=first+i;w.writerow([stamp(idx),(idx-trigger)*dt,a/10,c/10]);meta['pre_pairs_read']+=1
+            if meta['pre_pairs_read']==count:
+                while True:
+                    b=f.read(REC.size)
+                    if len(b)!=REC.size:break
+                    t,ch,k,fl,idx,arg,val=REC.unpack(b)
+                    if t==1:
+                        r.writerow([stamp(idx),(arg&65535)/10,(arg>>16)/10,KINDS.get(ch,'NORMAL'),KINDS.get(k,'NORMAL'),fl&1,(fl>>1)&1]);meta['rms_rows']+=1
+                    elif t==2:
+                        w.writerow([stamp(idx),(idx-trigger)*dt,signed(arg&65535)/10,signed(arg>>16)/10]);meta['raw_post_pairs']+=1
+                    elif t==3:
+                        if arg<idx: raise ValueError('Invalid event indices')
+                        e.writerow([ch,KINDS.get(k,'UNKNOWN'),'OPEN' if fl&1 else 'CLOSED',stamp(idx),stamp(arg),(arg-idx)*dt,'' if k==1 else val/10]);meta['events']+=1
+                    elif t==4:
+                        meta.update(status=REASONS.get(fl,'UNKNOWN'),end_frame=idx,quiet_since=arg,dropped_event_records=val)
+                        if f.read(1):meta['status']='INVALID_TRAILING_DATA'
+                        break
+                    else: raise ValueError(f'Unknown record type {t}')
+        (out/'metadata.json').write_text(json.dumps(meta,indent=2)+'\n')
+        return meta
+if __name__=='__main__':
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('file',type=Path);p.add_argument('--out',type=Path,default=Path('decoded'));a=p.parse_args();print(json.dumps(decode(a.file,a.out),indent=2))
