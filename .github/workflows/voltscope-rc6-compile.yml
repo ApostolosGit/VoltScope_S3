@@ -1,0 +1,40 @@
+name: VoltScope RC6 Arduino compile
+on:
+  push:
+    branches: [rc6-verification]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Install pinned ESP32 core
+        run: |
+          arduino-cli version
+          arduino-cli config init
+          arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32@3.3.5
+          arduino-cli core list
+      - name: Compile RC6 for ESP32-S3 (16 MiB flash, OPI PSRAM)
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p build-rc6
+          arduino-cli compile --fqbn esp32:esp32:esp32s3:FlashSize=16M,PSRAM=opi --warnings all --build-property upload.maximum_size=3145728 --output-dir build-rc6 VoltScope_S3_V16_RC6 2>&1 | tee build-rc6/compile.log
+          python3 -c 'from pathlib import Path; p=Path("build-rc6/VoltScope_S3_V16_RC6.ino.bin"); n=p.stat().st_size; print("Application image:",n,"bytes / 3145728"); assert n<=3145728'
+      - name: Embedded JavaScript syntax
+        run: |
+          python3 -c 'from pathlib import Path; s=Path("VoltScope_S3_V16_RC6/VoltScope_S3_V16_RC6.ino").read_text(); html=s.split("R\"VOLTWEB(",1)[1].split(")VOLTWEB\"",1)[0]; Path("build-rc6/interface.js").write_text(html.split("<script>",1)[1].split("</script>",1)[0])'
+          node --check build-rc6/interface.js
+      - name: Save logs only (no upload or device deployment)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rc6-compile-logs
+          path: build-rc6/compile.log
+          if-no-files-found: warn
