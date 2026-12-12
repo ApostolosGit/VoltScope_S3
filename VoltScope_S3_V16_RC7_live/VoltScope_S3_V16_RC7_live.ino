@@ -6,37 +6,7 @@
 // RC7: software-only continuous synthetic preview (never archived). Live ADC: section 15.1c.
 // The preview is never archived and does not change NVS or calibration.
 
-// === READ-ONLY SOFTWARE REVIEW — RC7 LIVE (NOTES ONLY) ===
-// Επαληθευμένες παρατηρήσεις στατικού ελέγχου — όχι υλοποιημένες διορθώσεις.
-// Οι αριθμοί γραμμών αναφέρονται στο αρχικό RC7 live (2344 γραμμές),
-// Git blob 7d4565df091e944d6dd92f0b28785a1a96235e40, πριν από τα σχόλια.
-//
-// [HIGH / CONFIRMED] L1197, L1214–1218: Ο parser δεν ελέγχει αύξουσα σειρά
-//   των RMS indices, ενώ η δυαδική αναζήτηση του γραφήματος προϋποθέτει
-//   ταξινομημένους χρόνους. Τα νόμιμα κενά δεν πρέπει να θεωρούνται σφάλμα.
-// [MEDIUM / CONFIRMED] L94, L195, L1198: Λείπει έλεγχος channel/type των events.
-//   Το μοντέλο περιέχει kinds 1–5 και προβλέπει channel 0 για discontinuity.
-// [HIGH / CONFIRMED] L2154–2160, L2193–2197: Ανοικτό Wi-Fi AP και σταθερό PIN.
-//   Υπάρχει περιορισμός πρόσβασης μέσω AP και έλεγχος PIN στις μη δημόσιες routes.
-//   Η επάρκεια της ασφάλειας εξαρτάται από το περιβάλλον χρήσης.
-// [MEDIUM / OPTIMIZATION] L1164–1189: Η αποσυμπίεση κρατά τα decoded blocks
-//   και δημιουργεί δεύτερο contiguous buffer. Υπάρχει ήδη όριο 32 MiB expansion
-//   και 16 MiB stored input στον parser. Μέτρηση peak browser memory πριν από αλλαγή.
-// [LOW / OPTIMIZATION] L1141: Η CRC32 εκτελεί 8 bitwise βήματα ανά byte.
-//   Table-driven CRC32: πιθανή επιτάχυνση, προς benchmark και έλεγχο συμβατότητας.
-// [MEDIUM / OPTIMIZATION] L830–843, L2078–2085: Το idle status σαρώνει αρχεία
-//   μέσω completedCount(); admission() μπορεί να το επαναλάβει με ενεργό quota
-//   και επαρκή χώρο. Caching μόνο με ορθή ακύρωση και μετά από μέτρηση κόστους.
-// [MEDIUM / OPTIMIZATION] L1025–1033: Πλήρες arrayBuffer και Response clone.
-//   Αξιολόγηση peak memory, ιδίως σε μεγάλα αρχεία· streaming μόνο εφόσον
-//   διατηρούνται οι εγγυήσεις timeout, single-flight και ανεξάρτητης ανάγνωσης.
-//
-// Η επαλήθευση των 7 σημείων έγινε με ανάγνωση του πραγματικού πηγαίου κώδικα.
-// Οι 4 προτάσεις απόδοσης δεν αποτελούν μετρημένα bottlenecks ή memory leaks.
-// Δεν επαναλήφθηκαν εδώ οι προηγούμενες runtime δοκιμές parser.
-// Πλήρης μεταγλώττιση του RC7 live και φυσικές δοκιμές: δεν επαληθεύτηκαν εδώ.
-// Καμία παρατήρηση δεν αποτελεί έγκριση αλλαγής προδιαγραφών ή λειτουργικότητας.
-// === END READ-ONLY SOFTWARE REVIEW ===
+// Ποτενσιόμετρο: Το trimmer του ZMPT101B ρυθμίζει το κέρδος (πλάτος), όχι την DC πόλωση, η οποία ορίζεται από σταθερό διαιρέτη στην πλακέτα. Αυτό που μετράτε με DC στο πολύμετρο είναι η πόλωση, και το trimmer δεν την αλλάζει.
 
 // ============================================================================
 // 01 | ARDUINO / ESP32 & STANDARD LIBRARIES
